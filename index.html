@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>陈颖灵 · AI产品经理</title>
+
+<!-- 字体：展示用 Outfit（几何感/活力），正文用 Inter（清晰易读），数据/标签用 JetBrains Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ========================= 设计令牌 / Design Tokens ========================= */
+  :root{
+    --bg: #F5F7FB;
+    --surface: #FFFFFF;
+    --surface-2: #EEF2F9;
+    --ink: #1D2433;
+    --ink-soft: #5B6577;
+    --ink-faint: #93A0B4;
+    --line: #E4E9F1;
+
+    --primary: #2F6FED;      /* 活力蓝 - 主色 */
+    --primary-soft: #E9F0FF;
+    --secondary: #1FB894;    /* 低饱和薄荷绿 - 增长/数据 */
+    --secondary-soft: #E3F8F1;
+    --accent: #FF8A4C;       /* 温橙 - 点缀/荣誉 */
+    --accent-soft: #FFF0E3;
+
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --radius-sm: 9px;
+    --shadow-sm: 0 1px 2px rgba(29,36,51,0.04), 0 1px 1px rgba(29,36,51,0.03);
+    --shadow-md: 0 8px 24px rgba(29,36,51,0.08);
+    --shadow-lg: 0 20px 48px rgba(47,111,237,0.14);
+
+    --font-display: 'Outfit', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --font-body: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 78px; /* 预留移动端底部导航空间 */
+  }
+
+  /* 背景柔和的点缀纹理，避免大面积单色显得沉闷 */
+  body::before{
+    content:'';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(560px 320px at 90% -6%, rgba(47,111,237,0.08), transparent 60%),
+      radial-gradient(480px 280px at -6% 8%, rgba(31,184,148,0.07), transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  a{ color: inherit; text-decoration: none; }
+  ul{ margin:0; padding:0; list-style:none; }
+  h1,h2,h3{ font-family: var(--font-display); margin:0; }
+
+  /* ========================= 顶部导航（PC端） ========================= */
+  .topbar{
+    position: sticky; top:0; z-index: 40;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 16px 5vw;
+    background: rgba(245,247,251,0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width:34px; height:34px; border-radius:10px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color:#fff; font-family: var(--font-display); font-weight:700; font-size:15px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: var(--shadow-sm);
+  }
+  .brand-name{ font-family: var(--font-display); font-weight:600; font-size:17px; letter-spacing:.2px; }
+
+  .nav-desktop{ display:flex; gap:4px; }
+  .nav-desktop button{
+    font-family: var(--font-body);
+    font-size: 14.5px; font-weight:600; color: var(--ink-soft);
+    background: transparent; border: none; cursor:pointer;
+    padding: 9px 16px; border-radius: 999px;
+    transition: background .25s ease, color .25s ease, transform .15s ease;
+  }
+  .nav-desktop button:hover{ background: var(--surface-2); color: var(--ink); }
+  .nav-desktop button.active{ background: var(--ink); color:#fff; }
+  .nav-desktop button:active{ transform: scale(.96); }
+
+  /* ========================= 通用布局 ========================= */
+  .wrap{ max-width: 920px; margin: 0 auto; padding: 0 5vw; position: relative; z-index: 1; }
+
+  .section{
+    display:none;
+    opacity:0; transform: translateY(14px);
+    transition: opacity .38s ease, transform .38s ease;
+    padding: 40px 0 64px;
+  }
+  .section.active{ display:block; }
+  .section.enter{ opacity:1; transform: translateY(0); }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family: var(--font-mono); font-size:12.5px; font-weight:500;
+    color: var(--primary); letter-spacing: .06em; text-transform: uppercase;
+    background: var(--primary-soft); padding:5px 12px; border-radius:999px;
+    margin-bottom: 14px;
+  }
+  .eyebrow .dot{ width:6px; height:6px; border-radius:50%; background: var(--primary); }
+
+  .sec-title{ font-size: clamp(24px, 3.4vw, 32px); font-weight:700; color: var(--ink); margin-bottom:6px; }
+  .sec-sub{ color: var(--ink-soft); font-size:15px; margin-bottom: 30px; line-height:1.6; }
+
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow .3s ease, transform .3s ease, border-color .3s ease;
+  }
+  .card:hover{ box-shadow: var(--shadow-md); transform: translateY(-3px); border-color: rgba(47,111,237,0.25); }
+
+  /* ========================= 首页 / Hero ========================= */
+  .hero{
+    display:grid; grid-template-columns: auto 1fr; gap: 36px;
+    align-items:center; padding: 20px 0 10px;
+  }
+  .avatar-box{
+    position: relative;
+    width: 148px; height:148px; border-radius: 34px;
+    overflow:hidden; flex-shrink:0;
+    box-shadow: var(--shadow-lg);
+    border: 4px solid var(--surface);
+  }
+  .avatar-placeholder{
+    width:100%; height:100%;
+    background: linear-gradient(150deg, var(--primary) 0%, #6C9BFB 45%, var(--secondary) 100%);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-family: var(--font-display); font-weight:700; font-size:56px;
+    letter-spacing: 2px;
+  }
+  .avatar-img{ display:none; width:100%; height:100%; object-fit:cover; }
+
+  .hero-copy .name{ font-size: clamp(30px, 5vw, 42px); font-weight:800; letter-spacing: -0.5px; }
+  .hero-copy .role{
+    margin-top:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .role-badge{
+    font-family: var(--font-mono); font-size:13px; font-weight:600;
+    background: var(--ink); color:#fff; padding:5px 12px; border-radius:8px;
+  }
+  .role-en{ color: var(--ink-faint); font-size:14px; font-family: var(--font-mono); }
+
+  .hero-tagline{
+    margin-top:16px; font-size:16.5px; line-height:1.75; color: var(--ink-soft);
+    max-width: 560px;
+  }
+  .hero-tagline b{ color: var(--ink); font-weight:600; }
+
+  .contact-row{ display:flex; flex-wrap:wrap; gap:10px; margin-top: 22px; }
+  .contact-chip{
+    display:flex; align-items:center; gap:7px;
+    background: var(--surface); border:1px solid var(--line);
+    padding: 8px 13px; border-radius: 999px; font-size:13.5px; color: var(--ink-soft);
+    box-shadow: var(--shadow-sm);
+  }
+  .contact-chip svg{ width:15px; height:15px; stroke: var(--primary); flex-shrink:0; }
+
+  /* 增长曲线签名元素 */
+  .growth-signature{
+    margin-top: 40px; padding: 26px 26px 20px;
+  }
+  .growth-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom: 4px; flex-wrap:wrap; gap:6px;}
+  .growth-head h3{ font-size:15px; font-weight:600; color: var(--ink); }
+  .growth-head span{ font-family: var(--font-mono); font-size:12px; color: var(--ink-faint); }
+  .growth-svg{ width:100%; height:auto; display:block; }
+  .growth-path{
+    stroke-dasharray: 500; stroke-dashoffset: 500;
+    animation: draw 1.6s ease forwards .3s;
+  }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  .growth-dot{ opacity:0; animation: pop .4s ease forwards; }
+  .growth-label{ font-family: var(--font-mono); font-size:11px; fill: var(--ink-faint); }
+  @keyframes pop{ to{ opacity:1; } }
+
+  .traits-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:16px; margin-top: 34px; }
+  .trait-card{ padding: 20px 20px 22px; }
+  .trait-icon{
+    width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center;
+    margin-bottom: 14px;
+  }
+  .trait-icon svg{ width:19px; height:19px; }
+  .trait-card h4{ font-family: var(--font-display); font-size:15.5px; font-weight:600; margin-bottom:8px; }
+  .trait-card p{ font-size:13.5px; line-height:1.65; color: var(--ink-soft); margin:0; }
+
+  /* ========================= 时间线 / 经历 ========================= */
+  .timeline{ position:relative; padding-left: 28px; }
+  .timeline::before{
+    content:''; position:absolute; left:5px; top:6px; bottom:6px; width:2px;
+    background: linear-gradient(180deg, var(--primary), var(--secondary));
+    border-radius:2px;
+  }
+  .tl-item{ position: relative; margin-bottom: 30px; }
+  .tl-item:last-child{ margin-bottom:0; }
+  .tl-node{
+    position:absolute; left:-28px; top:6px; width:12px; height:12px; border-radius:50%;
+    background: var(--surface); border: 3px solid var(--primary); z-index:2;
+  }
+  .tl-card{ padding: 22px 24px 20px; }
+  .tl-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .tl-org{ font-family: var(--font-display); font-size:18px; font-weight:700; color: var(--ink); }
+  .tl-role{ font-size:13.5px; color: var(--primary); font-weight:600; margin-top:3px; }
+  .tl-date{
+    font-family: var(--font-mono); font-size:12.5px; color: var(--ink-soft);
+    background: var(--surface-2); padding:5px 11px; border-radius:999px; white-space:nowrap;
+  }
+  .tl-list{ display:flex; flex-direction:column; gap:12px; }
+  .tl-list li{ display:flex; gap:10px; font-size:14px; line-height:1.7; color: var(--ink-soft); }
+  .tl-list li .bullet-tag{
+    flex-shrink:0; font-family: var(--font-mono); font-size:11px; font-weight:700; color:#fff;
+    background: var(--secondary); border-radius:6px; padding: 2px 7px; height: fit-content; margin-top:2px;
+  }
+  .tl-list li b{ color: var(--ink); font-weight:600; }
+
+  /* ========================= 教育 ========================= */
+  .edu-card{ padding: 26px; display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap; }
+  .edu-icon{
+    width:56px; height:56px; border-radius:16px; flex-shrink:0;
+    background: var(--accent-soft); display:flex; align-items:center; justify-content:center;
+  }
+  .edu-icon svg{ width:26px; height:26px; stroke: var(--accent); }
+  .edu-info h3{ font-size:19px; font-weight:700; }
+  .edu-info .edu-major{ margin-top:5px; font-size:14.5px; color: var(--ink-soft); }
+  .edu-info .edu-date{ margin-top:10px; font-family: var(--font-mono); font-size:12.5px; color: var(--ink-faint); }
+
+  /* ========================= 技能 ========================= */
+  .skill-block{ margin-bottom: 26px; }
+  .skill-block:last-child{ margin-bottom:0; }
+  .skill-head{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .skill-icon{
+    width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .skill-icon svg{ width:19px; height:19px; }
+  .skill-head h3{ font-size:16.5px; font-weight:700; }
+  .tag-row{ display:flex; flex-wrap:wrap; gap:10px; }
+  .tag-pill{
+    font-size:13.5px; font-weight:500; color: var(--ink);
+    background: var(--surface); border:1px solid var(--line);
+    padding: 9px 15px; border-radius:11px;
+    transition: border-color .25s ease, box-shadow .25s ease, transform .2s ease;
+  }
+  .tag-pill:hover{ border-color: var(--primary); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+
+  /* ========================= 荣誉 ========================= */
+  .honor-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:16px; }
+  .honor-card{ padding: 22px; }
+  .honor-head{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .honor-head .ic{
+    width:32px; height:32px; border-radius:9px; background: var(--accent-soft);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .honor-head .ic svg{ width:16px; height:16px; stroke: var(--accent); }
+  .honor-head h4{ font-size:14.5px; font-weight:700; }
+  .honor-card ul{ display:flex; flex-direction:column; gap:9px; }
+  .honor-card li{ font-size:13.5px; line-height:1.6; color: var(--ink-soft); padding-left:14px; position:relative; }
+  .honor-card li::before{
+    content:''; position:absolute; left:0; top:7px; width:5px; height:5px; border-radius:50%; background: var(--accent);
+  }
+
+  /* ========================= 底部 tab（移动端） ========================= */
+  .nav-mobile{
+    display:none;
+    position: fixed; left:0; right:0; bottom:0; z-index: 50;
+    background: rgba(255,255,255,0.94); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+    padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    justify-content: space-around;
+  }
+  .nav-mobile button{
+    background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:3px;
+    color: var(--ink-faint); font-size:11px; font-family: var(--font-body); font-weight:600;
+    padding:4px 8px; border-radius:10px; cursor:pointer;
+  }
+  .nav-mobile button svg{ width:20px; height:20px; stroke: var(--ink-faint); transition: stroke .2s ease; }
+  .nav-mobile button.active{ color: var(--primary); }
+  .nav-mobile button.active svg{ stroke: var(--primary); }
+
+  /* ========================= 响应式 ========================= */
+  @media (max-width: 860px){
+    .traits-grid{ grid-template-columns: 1fr; }
+    .honor-grid{ grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px){
+    .nav-desktop{ display:none; }
+    .nav-mobile{ display:flex; }
+    .hero{ grid-template-columns: 1fr; text-align:center; justify-items:center; }
+    .hero-tagline{ max-width:none; }
+    .contact-row{ justify-content:center; }
+    .avatar-box{ width:120px; height:120px; border-radius:28px; }
+    .avatar-placeholder{ font-size:44px; }
+    body{ padding-bottom: 76px; }
+    .tl-top{ flex-direction:column; }
+  }
+  @media (max-width: 480px){
+    .wrap{ padding: 0 5.5vw; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001s !important; transition-duration: 0.001s !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================= 顶部导航 ========================= -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">CY</div>
+    <div class="brand-name">陈颖灵</div>
+  </div>
+  <nav class="nav-desktop" id="navDesktop">
+    <button data-target="home" class="active">首页</button>
+    <button data-target="experience">经历</button>
+    <button data-target="education">教育</button>
+    <button data-target="skills">技能</button>
+    <button data-target="honors">荣誉</button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ========================= 首页 ========================= -->
+  <section class="section active" id="home">
+    <div class="hero">
+      <div class="avatar-box">
+        <div class="avatar-placeholder" id="avatarPlaceholder">陈</div>
+        <img class="avatar-img" id="avatarImg" alt="陈颖灵 头像">
+      </div>
+      <div class="hero-copy">
+        <div class="name">陈颖灵</div>
+        <div class="role">
+          <span class="role-badge">求职意向 · AI产品经理</span>
+          <span class="role-en">AI Product Manager</span>
+        </div>
+        <p class="hero-tagline">
+          <b>跨境电商 × 新媒体运营</b>双重背景，擅长把复杂业务逻辑拆解为标准化流程（SOP），
+          并用<b>数据驱动</b>验证增长假设——正带着流程化思维与用户同理心，转型深耕 <b>AI 应用层产品</b>的规划与落地。
+        </p>
+        <div class="contact-row">
+          <span class="contact-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            17689412258
+          </span>
+          <span class="contact-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" style="display:none"/><path d="M22 6c0-1.1-.9-2-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6Z"/><path d="m22 6-10 7L2 6"/></svg>
+            3279588262@qq.com
+          </span>
+          <span class="contact-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            2000/09
+          </span>
+          <span class="contact-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></svg>
+            本科 · 国际商务
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 签名视觉元素：呼应“数据驱动与增长思维” -->
+    <div class="card growth-signature">
+      <div class="growth-head">
+        <h3>数据视角 · 增长曲线</h3>
+        <span>PLAYS / RETENTION / CVR</span>
+      </div>
+      <svg class="growth-svg" viewBox="0 0 640 160" preserveAspectRatio="none">
+        <line x1="0" y1="130" x2="640" y2="130" stroke="#E4E9F1" stroke-width="1"/>
+        <line x1="0" y1="80" x2="640" y2="80" stroke="#E4E9F1" stroke-width="1"/>
+        <line x1="0" y1="30" x2="640" y2="30" stroke="#E4E9F1" stroke-width="1"/>
+        <path class="growth-path" d="M10,120 C 100,118 150,100 220,92 C 300,82 340,60 420,50 C 480,42 540,34 630,16"
+              fill="none" stroke="url(#gradLine)" stroke-width="3.5" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="gradLine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#2F6FED"/>
+            <stop offset="1" stop-color="#1FB894"/>
+          </linearGradient>
+        </defs>
+        <circle class="growth-dot" style="animation-delay:1.4s" cx="220" cy="92" r="5" fill="#2F6FED"/>
+        <text class="growth-label growth-dot" style="animation-delay:1.4s" x="196" y="76">完播率↑</text>
+        <circle class="growth-dot" style="animation-delay:1.6s" cx="420" cy="50" r="5" fill="#1FB894"/>
+        <text class="growth-label growth-dot" style="animation-delay:1.6s" x="396" y="34">转化率↑</text>
+        <circle class="growth-dot" style="animation-delay:1.8s" cx="630" cy="16" r="5" fill="#FF8A4C"/>
+        <text class="growth-label growth-dot" style="animation-delay:1.8s" x="556" y="12">留存率↑</text>
+      </svg>
+    </div>
+
+    <div class="traits-grid">
+      <div class="card trait-card">
+        <div class="trait-icon" style="background:var(--primary-soft)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2F6FED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+        </div>
+        <h4>业务闭环与流程拆解</h4>
+        <p>深谙 B 端 / C 端多业务场景诉求，擅长把复杂业务逻辑抽象为标准化作业流程（SOP），流程化、产品化思维强。</p>
+      </div>
+      <div class="card trait-card">
+        <div class="trait-icon" style="background:var(--secondary-soft)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1FB894" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        </div>
+        <h4>数据驱动与增长思维</h4>
+        <p>对播放量、完播率、转化率等核心指标敏感，具备扎实的 A/B 测试与业务增长实操经验。</p>
+      </div>
+      <div class="card trait-card">
+        <div class="trait-icon" style="background:var(--accent-soft)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#FF8A4C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <h4>跨职能协同与极速学习</h4>
+        <p>可跨部门短期内掌握全新工作系统并独立上手，高度关注 AI 行业动态，逻辑推理能力强。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= 经历 ========================= -->
+  <section class="section" id="experience">
+    <span class="eyebrow"><span class="dot"></span>WORK &amp; PROJECT</span>
+    <h2 class="sec-title">工作 / 项目经历</h2>
+    <p class="sec-sub">按时间倒序排列，聚焦核心动作与可量化的业务成果。</p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-node"></div>
+        <div class="card tl-card">
+          <div class="tl-top">
+            <div>
+              <div class="tl-org">福州仓山高链科技有限公司</div>
+              <div class="tl-role">业务流程体系优化（KA客服）</div>
+            </div>
+            <span class="tl-date">2025.06 – 2026.07</span>
+          </div>
+          <ul class="tl-list">
+            <li><span class="bullet-tag">闭环</span><span><b>需求洞察与闭环管理：</b>全权统筹 C 端与 B 端（SHEIN、TIKTOK、TEMU 等）双向客户诉求，专项跟进并梳理仓库异常货品流转机制，实现每批次异常货物全流程追踪与闭环处理。</span></li>
+            <li><span class="bullet-tag">SOP</span><span><b>业务标准化流转（SOP设计）：</b>主动复盘沉淀高效业务实操经验，从 0 到 1 梳理并制定标准化作业流程，同步录制配套教学视频开展新人带教，有效推动团队整体问题处理效率提升。</span></li>
+            <li><span class="bullet-tag">规则</span><span><b>复杂系统规则拆解：</b>轮岗适配多类 B 端业务平台，深度拆解并熟练掌握不同平台的业务规则与底层逻辑。业务旺季个人累计工单处理量破万，处理总量及办结准确率稳居小组梯首。</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-node"></div>
+        <div class="card tl-card">
+          <div class="tl-top">
+            <div>
+              <div class="tl-org">福建剑圣文化传播有限公司</div>
+              <div class="tl-role">用户增长与内容运营策略</div>
+            </div>
+            <span class="tl-date">2024.09 – 2025.05</span>
+          </div>
+          <ul class="tl-list">
+            <li><span class="bullet-tag">矩阵</span><span><b>产品化矩阵搭建（冷启动）：</b>主导并从零搭建娱乐垂类内容矩阵，同步独立运营 3 个账号。统筹「选题调研—内容制作—投放发布—数据复盘」的全生命周期链路管理。</span></li>
+            <li><span class="bullet-tag">数据</span><span><b>数据分析与策略迭代：</b>建立基于核心指标（播放、互动、留存、转化）的数据追踪模型，利用数据反馈验证内容假设并优化输出方向；2 个月内打造多篇阅读量破百万、点赞量 10W+ 的爆款内容，实现流量极速起量。</span></li>
+            <li><span class="bullet-tag">体验</span><span><b>用户体验研究：</b>深刻理解平台分发机制与用户心理，通过高频互动与活动执行维持高用户粘性，提升账号整体留存率与权重。</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= 教育 ========================= -->
+  <section class="section" id="education">
+    <span class="eyebrow"><span class="dot"></span>EDUCATION</span>
+    <h2 class="sec-title">教育背景</h2>
+    <p class="sec-sub">本科学历，专业方向为国际商务。</p>
+
+    <div class="card edu-card">
+      <div class="edu-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></svg>
+      </div>
+      <div class="edu-info">
+        <h3>福建江夏学院</h3>
+        <div class="edu-major">国际商务（统招本科）</div>
+        <div class="edu-date">2019.09 – 2023.06</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= 技能 ========================= -->
+  <section class="section" id="skills">
+    <span class="eyebrow"><span class="dot"></span>SKILLS</span>
+    <h2 class="sec-title">技能特长</h2>
+    <p class="sec-sub">按业务能力分类展示，覆盖产品方法、行业认知与协同效率三个维度。</p>
+
+    <div class="card" style="padding:28px 26px;">
+      <div class="skill-block">
+        <div class="skill-head">
+          <div class="skill-icon" style="background:var(--primary-soft)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#2F6FED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </div>
+          <h3>通用产品技能</h3>
+        </div>
+        <div class="tag-row">
+          <span class="tag-pill">用户需求调研</span>
+          <span class="tag-pill">业务流程梳理（SOP）</span>
+          <span class="tag-pill">跨平台规则拆解</span>
+          <span class="tag-pill">A/B 测试与数据复盘</span>
+        </div>
+      </div>
+
+      <div class="skill-block">
+        <div class="skill-head">
+          <div class="skill-icon" style="background:var(--secondary-soft)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1FB894" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></svg>
+          </div>
+          <h3>业务 / 商业常识</h3>
+        </div>
+        <div class="tag-row">
+          <span class="tag-pill">国际商务学科背景</span>
+          <span class="tag-pill">跨境电商供应链逻辑</span>
+          <span class="tag-pill">内容分发平台算法机制</span>
+        </div>
+      </div>
+
+      <div class="skill-block">
+        <div class="skill-head">
+          <div class="skill-icon" style="background:var(--accent-soft)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FF8A4C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </div>
+          <h3>办公与协同效率</h3>
+        </div>
+        <div class="tag-row">
+          <span class="tag-pill">各类办公软件</span>
+          <span class="tag-pill">数字化工具</span>
+          <span class="tag-pill">跨部门协调沟通</span>
+          <span class="tag-pill">大型工单管理</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= 证书 / 荣誉 ========================= -->
+  <section class="section" id="honors">
+    <span class="eyebrow"><span class="dot"></span>HONORS</span>
+    <h2 class="sec-title">证书 / 荣誉</h2>
+    <p class="sec-sub">在校期间获得的专业资质、荣誉奖项与商业竞赛实践。</p>
+
+    <div class="honor-grid">
+      <div class="card honor-card">
+        <div class="honor-head">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+          <h4>专业资质</h4>
+        </div>
+        <ul>
+          <li>英语 CET6 证书</li>
+          <li>全国大学生英语竞赛 C 类国家三等奖</li>
+        </ul>
+      </div>
+
+      <div class="card honor-card">
+        <div class="honor-head">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/></svg></div>
+          <h4>荣誉奖项</h4>
+        </div>
+        <ul>
+          <li>连续三年获校级奖学金、优秀学生干部</li>
+          <li>2021 年获选学校图书馆代言人</li>
+        </ul>
+      </div>
+
+      <div class="card honor-card" style="grid-column: 1 / -1;">
+        <div class="honor-head">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+          <h4>商业竞赛实践</h4>
+        </div>
+        <ul>
+          <li>第六届「互联网+」大赛金奖（2020.09）</li>
+          <li>第五届「挑战杯」大学生创业计划竞赛优秀奖（2020.05）</li>
+          <li>大中专暑期「三下乡」社会实践二等奖</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ========================= 底部导航（移动端） ========================= -->
+<nav class="nav-mobile" id="navMobile">
+  <button data-target="home" class="active">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+    首页
+  </button>
+  <button data-target="experience">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+    经历
+  </button>
+  <button data-target="education">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></svg>
+    教育
+  </button>
+  <button data-target="skills">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    技能
+  </button>
+  <button data-target="honors">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/></svg>
+    荣誉
+  </button>
+</nav>
+
+<script>
+  /* ========================= 头像优先级探测函数 =========================
+     依次尝试 avatar.png -> avatar.jpg -> avatar.jpeg
+     一旦某个格式加载成功，立即设为头像图片源；全部失败则保留渐变占位样式 */
+  (function loadAvatar(){
+    var extensions = ['png', 'jpg', 'jpeg'];
+    var imgEl = document.getElementById('avatarImg');
+    var placeholderEl = document.getElementById('avatarPlaceholder');
+    var index = 0;
+
+    function tryNextExtension(){
+      if (index >= extensions.length) return; // 全部尝试失败，保留占位符
+      var testImage = new Image();
+      testImage.onload = function(){
+        imgEl.src = testImage.src;
+        imgEl.style.display = 'block';
+        placeholderEl.style.display = 'none';
+      };
+      testImage.onerror = function(){
+        index += 1;
+        tryNextExtension();
+      };
+      // 与 HTML 文件同目录下查找
+      testImage.src = 'avatar.' + extensions[index] + '?_=' + Date.now();
+    }
+    tryNextExtension();
+  })();
+
+  /* ========================= 单页栏目切换逻辑 ========================= */
+  (function tabSwitching(){
+    var sections = document.querySelectorAll('.section');
+    var navButtons = document.querySelectorAll('.nav-desktop button, .nav-mobile button');
+
+    function activate(targetId){
+      var current = document.querySelector('.section.active');
+      var target = document.getElementById(targetId);
+      if (!target || current === target) return;
+
+      // 淡出当前区块
+      if (current){
+        current.classList.remove('active', 'enter');
+      }
+      // 淡入目标区块（下一帧添加 enter 类以触发过渡动画）
+      target.classList.add('active');
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          target.classList.add('enter');
+        });
+      });
+
+      // 同步导航按钮高亮状态
+      navButtons.forEach(function(btn){
+        btn.classList.toggle('active', btn.getAttribute('data-target') === targetId);
+      });
+
+      // 切换栏目时回到顶部，体验更清爽
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    navButtons.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        activate(btn.getAttribute('data-target'));
+      });
+    });
+
+    // 初始状态：首页立即触发进入动画
+    var home = document.getElementById('home');
+    requestAnimationFrame(function(){ home.classList.add('enter'); });
+  })();
+</script>
+
+</body>
+</html>
